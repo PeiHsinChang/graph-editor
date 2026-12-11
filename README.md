@@ -58,6 +58,31 @@ npm run dev
 
 開發伺服器啟動後，打開瀏覽器進入 Vite 顯示的網址即可。
 
+## 啟動 GraphQL Server
+
+使用 Node.js 22.12+。先準備一個可連線的 PostgreSQL 資料庫與帳號，將
+`.env.example` 複製成 `.env`，把 `DATABASE_URL` 改成該資料庫的連線字串。
+
+```bash
+pnpm install
+pnpm dev:server
+```
+
+在瀏覽器開啟 `http://127.0.0.1:4000/graphql`，執行下列查詢。若需要調整
+API 埠號，可在 `.env` 設定 `PORT`。
+
+```graphql
+query {
+  databaseReady
+}
+```
+
+查詢會透過 PostgreSQL 連線池執行 `SELECT 1`，成功時回傳
+`{"data":{"databaseReady":true}}`。連線失敗時回傳
+`DATABASE_UNAVAILABLE`，伺服器終端機會記錄原因。
+
+前端可在另一個終端機用 `pnpm dev` 啟動。目前 GraphQL API 提供資料庫連線檢查。
+
 ## 可用指令
 
 ```bash
