@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "db:migrate": "node --env-file-if-exists=.env server/migrate.js",
     "dev:server": "node --watch --env-file-if-exists=.env server/index.js",
     "build": "tsc && vite build",
     "preview": "vite preview",

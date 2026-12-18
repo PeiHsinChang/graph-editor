@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { GraphQLError } from 'graphql';
 import { createSchema, createYoga } from 'graphql-yoga';
 import pg from 'pg';
+import { createWorkflowResolvers, workflowTypes } from './workflows.js';
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString?.trim()) {
@@ -25,14 +26,22 @@ pool.on('error', (error) => {
   console.error('PostgreSQL idle connection failed:', error.message);
 });
 
+const workflows = createWorkflowResolvers(pool);
 const schema = createSchema({
   typeDefs: `
     type Query {
       databaseReady: Boolean!
+      workflow(id: ID!): Workflow!
     }
+    type Mutation {
+      saveWorkflow(input: SaveWorkflowInput!): Workflow!
+    }
+    ${workflowTypes}
   `,
   resolvers: {
+    Mutation: { saveWorkflow: workflows.saveWorkflow },
     Query: {
+      workflow: workflows.workflow,
       async databaseReady() {
         try {
           await pool.query('SELECT 1');

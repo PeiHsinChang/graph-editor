@@ -60,11 +60,12 @@ npm run dev
 
 ## 啟動 GraphQL Server
 
-使用 Node.js 22.12+。先準備一個可連線的 PostgreSQL 資料庫與帳號，將
+使用 Node.js 22.12+。先準備一個使用持久儲存的 PostgreSQL 資料庫與帳號，將
 `.env.example` 複製成 `.env`，把 `DATABASE_URL` 改成該資料庫的連線字串。
 
 ```bash
 pnpm install
+pnpm db:migrate
 pnpm dev:server
 ```
 
@@ -81,7 +82,16 @@ query {
 `{"data":{"databaseReady":true}}`。連線失敗時回傳
 `DATABASE_UNAVAILABLE`，伺服器終端機會記錄原因。
 
-前端可在另一個終端機用 `pnpm dev` 啟動。目前 GraphQL API 提供資料庫連線檢查。
+## 儲存與載入工作流程
+
+1. 在另一個終端機執行 `pnpm dev`，開啟 Vite 顯示的網址。
+2. 建立節點與連線，填寫「工作流程名稱」，按下「儲存」。
+3. 複製「目前工作流程 ID」。重新整理後，把 ID 貼到「載入 ID」並按下「載入」。
+4. 修改畫布後再次儲存，會更新同一個工作流程。
+
+`pnpm db:migrate` 可在同一個資料庫重複執行。每次換到新資料庫時，先執行 migration。
+開發和預覽環境的 Vite 會把 `/graphql` 轉送到本機 GraphQL Server。
+如果透過 shell 設定自訂 `PORT`，請讓前端和後端使用相同的設定。
 
 ## 可用指令
 

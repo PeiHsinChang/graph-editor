@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   appendEdgeIfValid,
   createNode,
@@ -7,15 +7,9 @@ import {
 } from './graph';
 
 describe('graph utils', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('creates a node with the expected id and label', () => {
-    vi.spyOn(Date, 'now').mockReturnValue(123456789);
-
     expect(createNode(120, 240, 5)).toEqual({
-      id: 'node_123456789',
+      id: 'node_5',
       x: 120,
       y: 240,
       label: 'V5',

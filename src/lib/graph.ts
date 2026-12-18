@@ -2,7 +2,7 @@ import { Edge, Node } from '../types/graph';
 
 export function createNode(x: number, y: number, nextNodeNumber: number): Node {
   return {
-    id: `node_${Date.now()}`,
+    id: `node_${nextNodeNumber}`,
     x,
     y,
     label: `V${nextNodeNumber}`,

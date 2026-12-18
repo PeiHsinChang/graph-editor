@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Edge, EditorMode, Node, Point } from '../types/graph';
+import { Edge, EditorMode, Node, Point, WorkflowGraph } from '../types/graph';
 import {
   appendEdgeIfValid,
   createNode,
@@ -7,7 +7,7 @@ import {
   removeNodeAndConnectedEdges,
 } from '../lib/graph';
 
-export function useGraphEditor() {
+export function useGraphEditor(editingDisabled: boolean) {
   const [nodes, setNodes] = useState<Node[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
@@ -22,19 +22,27 @@ export function useGraphEditor() {
     setPreviewPoint(null);
   };
 
-  const clearCanvas = () => {
-    setNodes([]);
-    setEdges([]);
+  const replaceGraph = (graph: WorkflowGraph) => {
+    setNodes(graph.nodes);
+    setEdges(graph.edges);
     setSelectedNodeId(null);
     setNextNodeNumber(1);
     setNextEdgeNumber(1);
     resetEdgeDraft();
   };
 
+  const clearCanvas = () => replaceGraph({ nodes: [], edges: [] });
+
   const handleAddNode = (x: number, y: number) => {
-    const newNode = createNode(x, y, nextNodeNumber);
+    const ids = new Set(nodes.map(({ id }) => id));
+    const labels = new Set(nodes.map(({ label }) => label));
+    let number = nextNodeNumber;
+    let newNode = createNode(x, y, number);
+    while (ids.has(newNode.id) || labels.has(newNode.label)) {
+      newNode = createNode(x, y, ++number);
+    }
     setNodes((prev) => [...prev, newNode]);
-    setNextNodeNumber((prev) => prev + 1);
+    setNextNodeNumber(number + 1);
   };
 
   const handleMoveNode = (nodeId: string, x: number, y: number) => {
@@ -63,11 +71,15 @@ export function useGraphEditor() {
       return;
     }
 
+    const edgeIds = new Set(edges.map(({ id }) => id));
+    let number = nextEdgeNumber;
+    while (edgeIds.has(`edge_${number}`)) number += 1;
+
     const result = appendEdgeIfValid(
       edges,
       pendingEdgeSourceId,
       targetNodeId,
-      nextEdgeNumber
+      number
     );
 
     if (result.created) {
@@ -81,7 +93,9 @@ export function useGraphEditor() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (!selectedNodeId) return;
+      if (editingDisabled || !selectedNodeId) return;
+      if (event.target instanceof HTMLElement &&
+          event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
       if (event.key !== 'Delete' && event.key !== 'Backspace') return;
 
       event.preventDefault();
@@ -98,7 +112,7 @@ export function useGraphEditor() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [edges, nodes, pendingEdgeSourceId, selectedNodeId]);
+  }, [edges, editingDisabled, nodes, pendingEdgeSourceId, selectedNodeId]);
 
   return {
     nodes,
@@ -108,6 +122,7 @@ export function useGraphEditor() {
     pendingEdgeSourceId,
     previewPoint,
     clearCanvas,
+    replaceGraph,
     handleAddNode,
     handleMoveNode,
     handleModeChange,

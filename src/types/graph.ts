@@ -20,3 +20,14 @@ export interface Point {
   x: number;
   y: number;
 }
+
+export interface WorkflowGraph {
+  nodes: Node[];
+  edges: Edge[];
+}
+
+export interface Workflow {
+  id: string;
+  name: string;
+  graph: WorkflowGraph;
+}
